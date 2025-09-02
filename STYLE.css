@@ -1,0 +1,457 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0d1117;
+            color: #e6edf3;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+    .her{
+        display: flex;
+    }
+    
+
+.main-content {
+  margin-left: 220px; /* sidebar ka space */
+  width: calc(100% - 220px);
+}
+@font-face {
+    font-family: 'abc';
+    src: url(ThornBlade-BWq3d.ttf);
+}
+.pstr{
+width: 80%;
+height: 400px;
+margin-left: 10vh;
+border-radius: 8px;
+border: 1px solid #7c7c7c ;
+background: linear-gradient(rgba(39, 37, 37, 0.52),rgba(5, 3, 3, 0.469)),url("back.avif");
+background-repeat: no-repeat;
+background-size: cover;
+background-position: center;
+background-attachment: fixed;
+font-family: 'abc';
+font-size: 30px;
+color: red;
+text-align: center;
+padding-top: 120px;
+}
+    .promo-bar {
+      background-color: #222;
+      color: #eee;
+      font-size: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 32px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .promo-bar a {
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      margin-left: 5px;
+    }
+    .promo-bar a:hover {
+      text-decoration: underline;
+    }
+
+    /* Navigation */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 40px;
+      background-color: #000000bb;
+      border-bottom: 1px solid #100c0cb0;
+      font-weight: 500;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+    .nav-left .logo {
+      font-weight: 700;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .nav-left a {
+      text-decoration: none;
+      color: #f7f7f7;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .nav-left a:hover {
+      color: #f44336;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-right select {
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .nav-search {
+      position: relative;
+    }
+    .nav-search input {
+      padding: 8px 30px 8px 10px;
+      font-size: 0.9rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .nav-search button {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: #666;
+    }
+
+.sidebar{
+    width: 20%;
+    height: 480px;
+background: #ffffff66;
+     border: none;
+        border-radius: 10px;
+
+}
+  .list-unstyled a{
+    color: #000;
+        font: 30px poopins;
+        font-weight: bold;
+   
+  }
+          .list-unstyled li {
+            padding-top: 5vh;
+                    font: 30px poopins;
+                    
+  }
+  @font-face {
+    font-family: 'amb';
+    src: url(FONT/Fighting\ Spirit\ 2\ bold.otf);
+  }
+  .text-white{
+font-family: 'amb', Arial, Helvetica, sans-serif;
+font-size: 50px;
+color: blue ;
+  }
+        .carousel {
+            width: 80%;
+            height: 480px;
+            border-radius: 20px;
+            border: 2px solid #333;
+            display: block;
+            margin: 0 auto;
+            background: #1a1a1a;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            margin-left: 20vh;
+        }
+
+        .carousel-item {
+            width: 100%;
+            height: 480px;
+            border-radius: 20px;
+        }
+
+        .carousel-item img {
+            border-radius: 20px;
+            height: 480px;
+            filter: brightness(0.9) contrast(1.1);
+        }
+
+        /* Dark Cart Buttons */
+        .crt   button{
+            margin-left: 30px;
+        }
+.inc{
+  margin-left: 1150px;
+}
+        .crt button, .inc button {
+            background: linear-gradient(135deg, #333, #555) !important;
+            color: #fff !important;
+            border: 1px solid #666 !important;
+            padding: 10px 20px !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3) !important;
+            gap: 200px;
+        }
+
+        .crt button:hover, .inc button:hover {
+            background: linear-gradient(135deg, #555, #777) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        #cart-count {
+            background: linear-gradient(135deg, #ff0080, #ff4060) !important;
+            color: white !important;
+            border-radius: 50% !important;
+            padding: 4px 8px !important;
+            font-size: 12px !important;
+            position: absolute !important;
+            top: -8px !important;
+            right: -15px !important;
+            box-shadow: 0 2px 8px rgba(255, 0, 128, 0.5) !important;
+        }
+
+/* Dark Cards */
+.card {
+    background: linear-gradient(135deg, #1a1a1a, #2d2d2d) !important;
+    border: 1px solid #333 !important;
+    border-radius: 15px !important;
+    margin: 15px !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5) !important;
+    margin-left: 8vh !important;
+    position: relative; /* Required for positioning buttons */
+    overflow: hidden;
+    width: 250px; /* Adjust card width to keep uniform size */
+}
+
+/* Hover effect */
+.card:hover {
+    transform: translateY(-10px) !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7) !important;
+    border-color: #ff0080 !important;
+}
+
+/* Card Body text */
+.card-body {
+    color: #ffffff !important;
+}
+
+/* Card Title */
+.card-title {
+    color: #00ff80 !important;
+    font-weight: bold !important;
+}
+
+/* Card Text */
+.card-text {
+    color: #cccccc !important;
+}
+
+/* Card Image - Reduced size and fixed height for uniformity */
+.card-img-top {
+    border-radius: 15px 15px 0 0 !important;
+    filter: brightness(0.9) contrast(1.1) !important;
+    width: 100% !important;
+    height: 180px !important;  /* Adjust as needed */
+    object-fit: contain !important; /* Maintain image aspect ratio */
+}
+
+/* Wishlist icon, always visible on top-right */
+.wishlist {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    color: #ccc;
+    font-size: 24px;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.wishlist:hover {
+    color: #ff0080;
+}
+
+/* Add to Cart button, hidden by default */
+.add-to-cart-btn {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #ff0080;
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.card:hover .add-to-cart-btn {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+
+        .btn-success {
+            background: linear-gradient(135deg, #00ff80, #00cc66) !important;
+            border: none !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            padding: 8px 16px !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 3px 10px rgba(0, 255, 128, 0.3) !important;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 5px 15px rgba(0, 255, 128, 0.5) !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .int { font-size: 40px; margin-left: 20px; }
+            .nt1, .nt2 { margin-left: 20px; }
+            .circle { margin-left: 50%; transform: translateX(-50%); margin-top: 20px; }
+            .navbar .nav-item { margin-left: 10px; }
+        }
+        .pi{
+    font-family: 'amb',sans-serif;
+    color: red;
+     -webkit-text-stroke: 0.5px #dfff50;  
+}
+@font-face {
+    font-family: 'ab';
+    src: url(ThornBladeItalic-nRnag.ttf);
+}
+.sl {
+    font-family: 'amb', sans-serif;
+    color: blue;
+    -webkit-text-stroke: 0.5px #d10000;  
+}
+
+.header-top{
+    color: blue;
+    font-size: 20px
+    ;
+}
+    .header-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    /* Countdown */
+    .countdown {
+      display: flex;
+      gap: 25px;
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 30px;
+      font-weight: 500;
+    }
+    .countdown-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 50px;
+    }
+    .countdown-time {
+      font-weight: 900;
+      font-size: 24px;
+      color: #b20505;
+    }
+    .countdown-label {
+      font-size: 12px;
+      margin-top: 2px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Slider container */
+    .slider {
+      position: relative;
+      display: flex;
+      overflow: hidden;
+    }
+footer {
+      background-color: #605e5ec0;
+      color: #000000;
+      font-size: 0.875rem;
+      padding: 40px 30px;
+      max-width: 1200px;
+      margin: 0 auto 40px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      justify-content: space-between;
+    }
+    .footer-col {
+      flex: 1 1 180px;
+    }
+    .footer-col h4 {
+      margin-bottom: 20px;
+      color: #000000;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .subscribe input[type="email"] {
+      width: 65%;
+      padding: 8px;
+      border-radius: 4px 0 0 4px;
+      border: none;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .subscribe button {
+      width: 35%;
+      padding: 8px;
+      background-color: #f44336;
+      color: rgb(0, 0, 0);
+      border: none;
+      border-radius: 0 4px 4px 0;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .subscribe button:hover {
+      background-color: #d32f2f;
+    }
+    .footer-col a {
+      color: #000000;
+      text-decoration: none;
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 400;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .footer-col a:hover {
+      color: #f44336;
+      text-decoration: underline;
+    }
+
+    /* Social icons */
+    .social-icons {
+      display: flex;
+      gap: 12px;
+      margin-top: 15px;
+    }
+    .social-icons svg {
+      fill: #bbb;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      transition: fill 0.3s ease;
+    }
+    .social-icons svg:hover {
+      fill: #f44336;
+    }

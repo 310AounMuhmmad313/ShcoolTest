@@ -1,0 +1,841 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Invoice Page</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  body { font-family: Arial; padding: 20px; background: #f5f6fa; }
+  table { width: 100%; border-collapse: collapse; background: white; margin-top:10px; }
+  th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+  .invoice-btn, .delete-btn { background: #3498db; color: white; padding: 6px 12px; border: none; cursor: pointer; border-radius:5px; }
+  .delete-btn{ background:#e74c3c; margin-left:5px;}
+  input[type="text"] { padding:6px; width:250px; margin-bottom:10px; border-radius:5px; border:1px solid #ccc; }
+
+  /* Modal */
+  #invoice-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; }
+  #invoice-box { background:white; padding:20px; border-radius:10px; width:400px; position:relative; }
+  .close-btn { position:absolute; top:10px; right:15px; cursor:pointer; color:red; font-size:20px; }
+  #invoice-details small{ display:block; color:#555; margin-top:5px; }
+</style>
+</head>
+<body>
+<style>
+/* Ye aapke existing modal/invoice CSS ke neeche add karein */
+#invoice-details {
+  font-family: 'Arial', sans-serif;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+#invoice-details h4 {
+  text-align: center;
+  margin-bottom: 10px;
+  color: #3498db;
+}
+
+#invoice-details img {
+  display: block;
+  margin: 0 auto 10px;
+  max-width: 120px;
+  border-radius: 6px;
+}
+
+#invoice-details table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+#invoice-details table th,
+#invoice-details table td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: left;
+}
+
+#invoice-details table th {
+  background: #3498db;
+  color: #fff;
+}
+
+#invoice-details p.total {
+  text-align: right;
+  font-weight: 700;
+  margin-top: 10px;
+  font-size: 16px;
+}
+
+#invoice-details small {
+  display: block;
+  text-align: right;
+  color: #555;
+  margin-top: 5px;
+}
+</style>
+
+<h2>📄 Invoices</h2>
+<a href="index.html">⬅ Back to Home</a>
+
+<input type="text" id="search-input" placeholder="Search by product name..." onkeyup="searchInvoice()">
+
+<table>
+<thead>
+<tr>
+  <th>Image</th>
+  <th>Product</th>
+  <th>Invoice No</th>
+  <th>Action</th>
+</tr>
+</thead>
+<tbody id="invoice-items"></tbody>
+</table>
+
+ Modal 
+<div id="invoice-modal">
+  <div id="invoice-box">
+    <span class="close-btn" onclick="closeInvoice()">✖</span>
+    <h3>Invoice</h3>
+    <div id="invoice-details"></div>
+    <button onclick="downloadInvoice()">⬇ Download PDF</button>
+  </div>
+</div>
+
+<script>
+let checkedOut = JSON.parse(localStorage.getItem("checkedOut")) || [];
+let currentInvoice = null;
+
+function renderInvoices(filter="") {
+  let container = document.getElementById("invoice-items");
+  container.innerHTML = "";
+  checkedOut.forEach((item, i) => {
+    if(item.title.toLowerCase().includes(filter.toLowerCase())){
+      container.innerHTML += `
+        <tr>
+          <td><img src="${item.img}" width="60"></td>
+          <td>${item.title}</td>
+          <td>${item.invoiceNo}</td>
+          <td>
+            <button class="invoice-btn" onclick="openInvoice(${i})">Get Invoice</button>
+            <button class="delete-btn" onclick="deleteInvoice(${i})">Delete</button>
+          </td>
+        </tr>
+      `;
+    }
+  });
+}
+
+function openInvoice(i) {
+  currentInvoice = checkedOut[i];
+  let now = new Date();
+  let dateTime = now.toLocaleString();
+  document.getElementById("invoice-details").innerHTML = `
+    <p><b>Invoice No:</b> ${currentInvoice.invoiceNo}</p>
+    <img src="${currentInvoice.img}" width="100"><br>
+    <p><b>Product:</b> ${currentInvoice.title}</p>
+    <p><b>Price:</b> Rs. ${currentInvoice.price}</p>
+    <p><b>Quantity:</b> ${currentInvoice.qty}</p>
+    <p><b>Total:</b> Rs. ${currentInvoice.price * currentInvoice.qty}</p>
+    <small>Date & Time: ${dateTime}</small>
+  `;
+  document.getElementById("invoice-modal").style.display = "flex";
+}
+
+function closeInvoice() {
+  document.getElementById("invoice-modal").style.display = "none";
+}
+
+async function downloadInvoice() {
+  const { jsPDF } = window.jspdf;
+  let doc = new jsPDF();
+  doc.text("Invoice", 90, 20);
+  doc.text(`Invoice No: ${currentInvoice.invoiceNo}`, 20, 40);
+  doc.text(`Product: ${currentInvoice.title}`, 20, 50);
+  doc.text(`Price: Rs. ${currentInvoice.price}`, 20, 60);
+  doc.text(`Quantity: ${currentInvoice.qty}`, 20, 70);
+  doc.text(`Total: Rs. ${currentInvoice.price * currentInvoice.qty}`, 20, 80);
+  let now = new Date().toLocaleString();
+  doc.text(`Date & Time: ${now}`, 20, 90);
+  doc.save(`${currentInvoice.invoiceNo}.pdf`);
+}
+
+function deleteInvoice(i){
+  if(confirm("Are you sure you want to delete this invoice?")){
+    checkedOut.splice(i,1);
+    localStorage.setItem("checkedOut", JSON.stringify(checkedOut));
+    renderInvoices();
+  }
+}
+
+function searchInvoice(){
+  let filter = document.getElementById("search-input").value;
+  renderInvoices(filter);
+}
+
+// Initial render
+renderInvoices();
+
+
+
+//invice edit//
+function openInvoice(i) {
+  currentInvoice = checkedOut[i];
+  let now = new Date();
+  let dateTime = now.toLocaleString();
+
+  document.getElementById("invoice-details").innerHTML = `
+    <h4>AMB Electrnic's</h4>
+    <img src="3478769e-d665-4c06-9ca6-1feefb2389b5.png" alt="Logo">
+    <table>
+      <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th></tr>
+      <tr>
+        <td>${currentInvoice.title}</td>
+        <td>Rs. ${currentInvoice.price}</td>
+        <td>${currentInvoice.qty}</td>
+        <td>Rs. ${currentInvoice.price * currentInvoice.qty}</td>
+      </tr>
+    </table>
+    <p class="total">Grand Total: Rs. ${currentInvoice.price * currentInvoice.qty}</p>
+    <small>Date & Time: ${dateTime}</small>
+  `;
+
+  document.getElementById("invoice-modal").style.display = "flex";
+
+  //pdf
+
+  async function downloadInvoice() {
+  const { jsPDF } = window.jspdf;
+  let doc = new jsPDF();
+  doc.setFontSize(18);
+  doc.setTextColor("#3498db");
+  doc.text("AMB Electronic's", 80, 20);
+  
+  doc.setFontSize(12);
+  doc.text(`Invoice No: ${currentInvoice.invoiceNo}`, 20, 30);
+  doc.text(`Date: ${new Date().toLocaleString()}`, 120, 30);
+
+  doc.autoTable({
+    startY: 40,
+    head: [['Product','Price','Qty','Total']],
+    body: [
+      [currentInvoice.title, `Rs. ${currentInvoice.price}`, currentInvoice.qty, `Rs. ${currentInvoice.price * currentInvoice.qty}`]
+    ]
+  });
+
+  doc.setFontSize(14);
+  doc.text(`Grand Total: Rs. ${currentInvoice.price * currentInvoice.qty}`, 130, doc.lastAutoTable.finalY + 10);
+  doc.save(`${currentInvoice.invoiceNo}.pdf`);
+}
+
+}
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Invoice paeg</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body { 
+    font-family: 'Arial', sans-serif; 
+    padding: 20px; 
+    background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+    color: #ffffff;
+    min-height: 100vh;
+  }
+
+  h2 {
+    color: #ff0080;
+    margin-bottom: 20px;
+    font-size: 2.5rem;
+    text-shadow: 0 0 10px #ff0080;
+    text-align: center;
+  }
+
+  .nav-links {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .nav-links a {
+    color: #00ff80;
+    text-decoration: none;
+    margin: 0 15px;
+    padding: 8px 16px;
+    border: 1px solid #00ff80;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    display: inline-block;
+  }
+
+  .nav-links a:hover {
+    background: #00ff80;
+    color: #000;
+    box-shadow: 0 5px 15px rgba(0, 255, 128, 0.4);
+  }
+
+  /* Search Box */
+  #search-input {
+    padding: 12px 20px;
+    width: 100%;
+    max-width: 400px;
+    border: 2px solid #333;
+    border-radius: 25px;
+    background: rgba(45, 45, 45, 0.8);
+    color: #ffffff;
+    font-size: 16px;
+    margin-bottom: 20px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+  }
+
+  #search-input:focus {
+    outline: none;
+    border-color: #ff0080;
+    box-shadow: 0 0 20px rgba(255, 0, 128, 0.3);
+  }
+
+  #search-input::placeholder {
+    color: #999;
+  }
+
+  table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+    margin-top: 10px;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  th, td { 
+    border: 1px solid #333; 
+    padding: 15px; 
+    text-align: center;
+    color: #ffffff;
+  }
+
+  th {
+    background: linear-gradient(135deg, #ff0080, #8000ff);
+    color: #ffffff;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  td {
+    background: rgba(26, 26, 26, 0.8);
+    transition: all 0.3s ease;
+  }
+
+  tr:hover td {
+    background: rgba(45, 45, 45, 0.9);
+    transform: scale(1.02);
+  }
+
+  .invoice-btn, .delete-btn { 
+    padding: 8px 16px; 
+    border: none; 
+    cursor: pointer; 
+    border-radius: 8px;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    margin: 2px;
+  }
+
+  .invoice-btn {
+    background: linear-gradient(135deg, #00ff80, #00cc66);
+    color: #000;
+    box-shadow: 0 3px 10px rgba(0, 255, 128, 0.3);
+  }
+
+  .invoice-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 255, 128, 0.5);
+  }
+
+  .delete-btn {
+    background: linear-gradient(135deg, #ff4040, #cc0000);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(255, 64, 64, 0.3);
+  }
+
+  .delete-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 64, 64, 0.5);
+  }
+
+  img {
+    border-radius: 8px;
+    filter: brightness(0.9) contrast(1.1);
+    transition: all 0.3s ease;
+  }
+
+  img:hover {
+    transform: scale(1.1);
+    filter: brightness(1.1) contrast(1.2);
+  }
+
+  /* Modal Styles */
+  #invoice-modal { 
+    display: none; 
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%; 
+    background: rgba(0, 0, 0, 0.8); 
+    justify-content: center; 
+    align-items: center;
+    backdrop-filter: blur(10px);
+    z-index: 1000;
+  }
+
+  #invoice-box { 
+    background: linear-gradient(135deg, #1a1a1a, #2d2d2d); 
+    padding: 30px; 
+    border-radius: 15px; 
+    width: 90%;
+    max-width: 500px; 
+    position: relative;
+    border: 2px solid #333;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .close-btn { 
+    position: absolute; 
+    top: 15px; 
+    right: 20px; 
+    cursor: pointer; 
+    color: #ff0080; 
+    font-size: 24px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+  }
+
+  .close-btn:hover {
+    color: #ff4080;
+    transform: rotate(90deg);
+  }
+
+  #invoice-box h3 {
+    color: #00ff80;
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 1.8rem;
+    text-shadow: 0 0 10px #00ff80;
+  }
+
+  /* Invoice Details Styling */
+  #invoice-details {
+    font-family: 'Arial', sans-serif;
+    padding: 20px;
+    border: 2px solid #333;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2d2d2d, #1a1a1a);
+    margin-bottom: 20px;
+  }
+
+  #invoice-details h4 {
+    text-align: center;
+    margin-bottom: 15px;
+    color: #ff0080;
+    font-size: 1.5rem;
+    text-shadow: 0 0 10px #ff0080;
+  }
+
+  #invoice-details img {
+    display: block;
+    margin: 0 auto 15px;
+    max-width: 120px;
+    border-radius: 8px;
+    border: 2px solid #333;
+  }
+
+  #invoice-details table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: rgba(45, 45, 45, 0.5);
+  }
+
+  #invoice-details table th,
+  #invoice-details table td {
+    border: 1px solid #555;
+    padding: 10px;
+    text-align: left;
+  }
+
+  #invoice-details table th {
+    background: linear-gradient(135deg, #00ff80, #00cc66);
+    color: #000;
+    font-weight: bold;
+  }
+
+  #invoice-details table td {
+    background: rgba(26, 26, 26, 0.8);
+    color: #ffffff;
+  }
+
+  #invoice-details p {
+    margin: 10px 0;
+    color: #ffffff;
+  }
+
+  #invoice-details p.total {
+    text-align: right;
+    font-weight: 700;
+    margin-top: 15px;
+    font-size: 18px;
+    color: #00ff80;
+    text-shadow: 0 0 5px #00ff80;
+  }
+
+  #invoice-details small {
+    display: block;
+    text-align: right;
+    color: #999;
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  /* Download Button */
+  #invoice-box button {
+    background: linear-gradient(135deg, #8000ff, #ff0080);
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    width: 100%;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(128, 0, 255, 0.3);
+    font-size: 16px;
+  }
+
+  #invoice-box button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(128, 0, 255, 0.5);
+  }
+
+  /* Customer Info Styling */
+  .customer-info {
+    background: rgba(0, 255, 128, 0.1);
+    border: 1px solid #00ff80;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 15px 0;
+  }
+
+  .customer-info h5 {
+    color: #00ff80;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  .customer-info p {
+    margin: 5px 0;
+    color: #ffffff;
+  }
+
+  /* Empty State */
+  .empty-invoices {
+    text-align: center;
+    color: #666;
+    font-size: 1.2rem;
+    margin: 50px 0;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    body {
+      padding: 10px;
+    }
+    
+    table {
+      font-size: 12px;
+    }
+    
+    th, td {
+      padding: 8px;
+    }
+    
+    #invoice-box {
+      width: 95%;
+      padding: 20px;
+    }
+    
+    #search-input {
+      width: 95%;
+    }
+  }
+
+  /* Glowing Animation */
+  @keyframes glow {
+    0% { box-shadow: 0 0 5px rgba(255, 0, 128, 0.3); }
+    50% { box-shadow: 0 0 20px rgba(255, 0, 128, 0.6); }
+    100% { box-shadow: 0 0 5px rgba(255, 0, 128, 0.3); }
+  }
+
+  .glow-effect {
+    animation: glow 2s infinite;
+  }
+</style>
+</head>
+<body>
+
+<h2>📄 Invoice Management</h2>
+
+<div class="nav-links">
+  <a href="index.html">⬅ Back to Home</a>
+  <a href="cart.html">🛒 Go to Cart</a>
+</div>
+
+<input type="text" id="search-input" placeholder="🔍 Search by product name, invoice number..." onkeyup="searchInvoice()">
+
+<table>
+<thead>
+<tr>
+  <th>Image</th>
+  <th>Product</th>
+  <th>Invoice No</th>
+  <th>Customer</th>
+  <th>Total</th>
+  <th>Action</th>
+</tr>
+</thead>
+<tbody id="invoice-items"></tbody>
+</table>
+
+<!-- Modal -->
+<div id="invoice-modal">
+  <div id="invoice-box">
+    <span class="close-btn" onclick="closeInvoice()">✖</span>
+    <h3>📋 Invoice Details</h3>
+    <div id="invoice-details"></div>
+    <button onclick="downloadInvoice()">⬇️ Download PDF</button>
+  </div>
+</div>
+
+<script>
+let checkedOut = JSON.parse(localStorage.getItem("checkedOut")) || [];
+let currentInvoice = null;
+
+function renderInvoices(filter = "") {
+  let container = document.getElementById("invoice-items");
+  container.innerHTML = "";
+  
+  let filteredInvoices = checkedOut.filter(item => 
+    item.title.toLowerCase().includes(filter.toLowerCase()) ||
+    item.invoiceNo.toLowerCase().includes(filter.toLowerCase()) ||
+    (item.customerName && item.customerName.toLowerCase().includes(filter.toLowerCase()))
+  );
+
+  if (filteredInvoices.length === 0) {
+    container.innerHTML = `
+      <tr>
+        <td colspan="6" class="empty-invoices">
+          📄 No invoices found! <br>
+          <a href="index.html" style="color: #00ff80;">Shop Now</a>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  filteredInvoices.forEach((item, i) => {
+    let originalIndex = checkedOut.indexOf(item);
+    container.innerHTML += `
+      <tr>
+        <td><img src="${item.img}" width="60" height="60"></td>
+        <td><strong>${item.title}</strong></td>
+        <td><span style="color: #ff0080;">${item.invoiceNo}</span></td>
+        <td><span style="color: #00ff80;">${item.customerName || 'N/A'}</span></td>
+        <td><strong style="color: #00ff80;">Rs. ${(item.price * item.qty).toLocaleString()}</strong></td>
+        <td>
+          <button class="invoice-btn glow-effect" onclick="openInvoice(${originalIndex})">📄 View</button>
+          <button class="delete-btn" onclick="deleteInvoice(${originalIndex})">🗑️ Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function openInvoice(i) {
+  currentInvoice = checkedOut[i];
+  let now = new Date();
+  let dateTime = currentInvoice.orderDate || now.toLocaleString();
+
+  let customerInfo = '';
+  if (currentInvoice.customerName) {
+    customerInfo = `
+      <div class="customer-info">
+        <h5>👤 Customer Information</h5>
+        <p><strong>Name:</strong> ${currentInvoice.customerName}</p>
+        <p><strong>Address:</strong> ${currentInvoice.customerAddress}</p>
+        <p><strong>Phone:</strong> ${currentInvoice.customerPhone}</p>
+      </div>
+    `;
+  }
+
+  document.getElementById("invoice-details").innerHTML = `
+    <h4>🏢 AMB Electronic's</h4>
+    <img src="logo.png" alt="Logo">
+    
+    <p><strong>📋 Invoice No:</strong> <span style="color: #ff0080;">${currentInvoice.invoiceNo}</span></p>
+    <p><strong>📅 Date:</strong> ${dateTime}</p>
+    
+    ${customerInfo}
+    
+    <table>
+      <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th></tr>
+      <tr>
+        <td>${currentInvoice.title}</td>
+        <td>Rs. ${currentInvoice.price.toLocaleString()}</td>
+        <td>${currentInvoice.qty}</td>
+        <td>Rs. ${(currentInvoice.price * currentInvoice.qty).toLocaleString()}</td>
+      </tr>
+    </table>
+    <p class="total">💰 Grand Total: Rs. ${(currentInvoice.price * currentInvoice.qty).toLocaleString()}</p>
+    <small>⏰ Generated on: ${new Date().toLocaleString()}</small>
+  `;
+
+  document.getElementById("invoice-modal").style.display = "flex";
+}
+
+function closeInvoice() {
+  document.getElementById("invoice-modal").style.display = "none";
+}
+
+async function downloadInvoice() {
+  const { jsPDF } = window.jspdf;
+  let doc = new jsPDF();
+  
+  // Header
+  doc.setFontSize(20);
+  doc.setTextColor(255, 0, 128);
+  doc.text("AMB Electronic's", 105, 20, { align: "center" });
+  
+  // Invoice details
+  doc.setFontSize(12);
+  doc.setTextColor(0, 0, 0);
+  doc.text(`Invoice No: ${currentInvoice.invoiceNo}`, 20, 40);
+  doc.text(`Date: ${currentInvoice.orderDate || new Date().toLocaleString()}`, 120, 40);
+
+  // Customer info if available
+  let yPos = 55;
+  if (currentInvoice.customerName) {
+    doc.text("Customer Information:", 20, yPos);
+    yPos += 10;
+    doc.text(`Name: ${currentInvoice.customerName}`, 25, yPos);
+    yPos += 7;
+    doc.text(`Address: ${currentInvoice.customerAddress}`, 25, yPos);
+    yPos += 7;
+    doc.text(`Phone: ${currentInvoice.customerPhone}`, 25, yPos);
+    yPos += 15;
+  }
+
+  // Product table
+  doc.autoTable({
+    startY: yPos,
+    head: [['Product', 'Price', 'Qty', 'Total']],
+    body: [
+      [
+        currentInvoice.title, 
+        `Rs. ${currentInvoice.price.toLocaleString()}`, 
+        currentInvoice.qty, 
+        `Rs. ${(currentInvoice.price * currentInvoice.qty).toLocaleString()}`
+      ]
+    ],
+    theme: 'striped',
+    headStyles: { fillColor: [255, 0, 128] }
+  });
+
+  // Total
+  doc.setFontSize(16);
+  doc.setTextColor(0, 255, 128);
+  doc.text(`Grand Total: Rs. ${(currentInvoice.price * currentInvoice.qty).toLocaleString()}`, 200, doc.lastAutoTable.finalY + 15, { align: "right" });
+
+  doc.save(`${currentInvoice.invoiceNo}.pdf`);
+}
+
+function deleteInvoice(i) {
+  if (confirm("⚠️ Are you sure you want to delete this invoice? This action cannot be undone.")) {
+    checkedOut.splice(i, 1);
+    localStorage.setItem("checkedOut", JSON.stringify(checkedOut));
+    renderInvoices();
+    
+    // Success animation
+    document.body.style.background = "linear-gradient(135deg, #0a0a0a, #4a1a1a)";
+    setTimeout(() => {
+      document.body.style.background = "linear-gradient(135deg, #0a0a0a, #1a1a1a)";
+    }, 1000);
+  }
+}
+
+function searchInvoice() {
+  let filter = document.getElementById("search-input").value;
+  renderInvoices(filter);
+}
+
+// Close modal when clicking outside
+document.getElementById("invoice-modal").addEventListener("click", function(e) {
+  if (e.target === this) {
+    closeInvoice();
+  }
+});
+
+// Initial render
+renderInvoices();
+
+// Add keyboard shortcuts
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") {
+    closeInvoice();
+  }
+});
+
+// Add some interactive effects on page load
+document.addEventListener("DOMContentLoaded", function() {
+  // Add hover effects to table rows
+  setTimeout(() => {
+    const tableRows = document.querySelectorAll("tbody tr");
+    tableRows.forEach(row => {
+      row.addEventListener("mouseenter", function() {
+        this.style.transform = "scale(1.02)";
+      });
+      row.addEventListener("mouseleave", function() {
+        this.style.transform = "scale(1)";
+      });
+    });
+  }, 100);
+});
+</script>
+
+</body>
+</html>
